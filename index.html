@@ -3355,6 +3355,7 @@
         }
 <script>
   const TCI_DEFAULT_LOGO_URL = "https://talaqqi-center-indonesia.github.io/RQYTCI/Flyer%20kajian%20(7).png";
+  const TCI_LOGO_KEY = "tci_cms_logo_png";
 
   function applyLogoToUI(url) {
     const finalUrl = (url && String(url).trim()) ? String(url).trim() : TCI_DEFAULT_LOGO_URL;
@@ -3375,29 +3376,32 @@
     }
 
     document.querySelectorAll("[data-tci-logo], .tci-logo-img").forEach((img) => {
-      img.src = finalUrl;
-      img.classList.remove("hidden");
+      if (img.tagName === "IMG") {
+        img.src = finalUrl;
+        img.classList.remove("hidden");
+      }
     });
+  }
+
+  function persistLogoCloud(url) {
+    localStorage.setItem(TCI_LOGO_KEY, url);
+
+    const keyName = (window.KEYS && window.KEYS.LOGO) ? window.KEYS.LOGO : TCI_LOGO_KEY;
+    if (typeof window.setData === "function") {
+      window.setData(keyName, url);
+    }
+    window.dispatchEvent(new CustomEvent("tci:logo-updated", { detail: { url } }));
   }
 
   function saveLogoFromUrl() {
     const input = document.getElementById("logo-url-input");
     const url = (input?.value || "").trim() || TCI_DEFAULT_LOGO_URL;
-
-    if (typeof setData === "function" && typeof KEYS !== "undefined" && KEYS.LOGO) {
-      setData(KEYS.LOGO, url);
-    } else {
-      localStorage.setItem("tci_cms_logo_png", url);
-    }
+    persistLogoCloud(url);
     applyLogoToUI(url);
   }
 
   function resetLogoDefault() {
-    if (typeof setData === "function" && typeof KEYS !== "undefined" && KEYS.LOGO) {
-      setData(KEYS.LOGO, TCI_DEFAULT_LOGO_URL);
-    } else {
-      localStorage.setItem("tci_cms_logo_png", TCI_DEFAULT_LOGO_URL);
-    }
+    persistLogoCloud(TCI_DEFAULT_LOGO_URL);
     applyLogoToUI(TCI_DEFAULT_LOGO_URL);
   }
 
@@ -3413,19 +3417,24 @@
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = String(reader.result || "");
-      if (typeof setData === "function" && typeof KEYS !== "undefined" && KEYS.LOGO) {
-        setData(KEYS.LOGO, dataUrl);
-      } else {
-        localStorage.setItem("tci_cms_logo_png", dataUrl);
-      }
+      persistLogoCloud(dataUrl);
       applyLogoToUI(dataUrl);
     };
     reader.readAsDataURL(file);
   });
 
-  // Muat logo awal saat halaman dibuka
+  window.addEventListener("storage", (e) => {
+    if (e.key === TCI_LOGO_KEY && e.newValue) {
+      applyLogoToUI(e.newValue);
+    }
+  });
+
+  window.addEventListener("tci:logo-updated", (e) => {
+    if (e.detail?.url) applyLogoToUI(e.detail.url);
+  });
+
   (function initLogoRealtime() {
-    const saved = localStorage.getItem("tci_cms_logo_png") || TCI_DEFAULT_LOGO_URL;
+    const saved = localStorage.getItem(TCI_LOGO_KEY) || TCI_DEFAULT_LOGO_URL;
     applyLogoToUI(saved);
   })();
 </script>
