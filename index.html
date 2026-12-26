@@ -952,14 +952,14 @@
                 </div>
             </div>
 
-            <!-- TAB 2: LOGO PNG & VIDEO LATAR HERO -->
+<!-- TAB 2: LOGO PNG & VIDEO LATAR HERO -->
             <div id="admin-tab-media" class="admin-tab-content hidden space-y-6">
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm max-w-2xl space-y-4">
                     <h3 class="font-bold text-emerald-900 dark:text-white text-lg">Logo Yayasan (PNG)</h3>
                     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                         <div class="w-20 h-20 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden flex-shrink-0">
-                            <img id="admin-logo-preview" src="" alt="Preview Logo" class="hidden max-w-full max-h-full object-contain">
-                            <span id="admin-logo-empty" class="text-xs text-slate-400">Default</span>
+                            <img id="admin-logo-preview" src="https://talaqqi-center-indonesia.github.io/RQYTCI/Flyer%20kajian%20(7).png" alt="Preview Logo" class="max-w-full max-h-full object-contain">
+                            <span id="admin-logo-empty" class="hidden text-xs text-slate-400">Default</span>
                         </div>
                         <div class="flex-grow w-full space-y-2">
                             <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold">
@@ -968,7 +968,7 @@
                                 <input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/svg+xml" class="hidden">
                             </label>
                             <div class="flex gap-2">
-                                <input type="text" id="logo-url-input" placeholder="Atau tempel URL gambar logo..." class="flex-grow px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none">
+                                <input type="text" id="logo-url-input" value="https://talaqqi-center-indonesia.github.io/RQYTCI/Flyer%20kajian%20(7).png" placeholder="https://talaqqi-center-indonesia.github.io/RQYTCI/Flyer%20kajian%20(7).png" class="flex-grow px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none">
                                 <button type="button" onclick="saveLogoFromUrl()" class="px-3 py-2 rounded-xl bg-gold-500 text-emerald-950 text-xs font-bold">Simpan URL</button>
                             </div>
                             <button type="button" onclick="resetLogoDefault()" class="text-xs font-bold text-red-600 dark:text-red-400 hover:underline">Kembalikan Logo Default</button>
@@ -3353,6 +3353,81 @@
                 img.classList.add('w-full', 'h-full', 'object-cover');
             });
         }
-    </script>
+<script>
+  const TCI_DEFAULT_LOGO_URL = "https://talaqqi-center-indonesia.github.io/RQYTCI/Flyer%20kajian%20(7).png";
+
+  function applyLogoToUI(url) {
+    const finalUrl = (url && String(url).trim()) ? String(url).trim() : TCI_DEFAULT_LOGO_URL;
+
+    const preview = document.getElementById("admin-logo-preview");
+    const emptyLabel = document.getElementById("admin-logo-empty");
+    const urlInput = document.getElementById("logo-url-input");
+
+    if (urlInput && document.activeElement !== urlInput) {
+      urlInput.value = finalUrl;
+    }
+    if (preview) {
+      preview.src = finalUrl;
+      preview.classList.remove("hidden");
+    }
+    if (emptyLabel) {
+      emptyLabel.classList.add("hidden");
+    }
+
+    document.querySelectorAll("[data-tci-logo], .tci-logo-img").forEach((img) => {
+      img.src = finalUrl;
+      img.classList.remove("hidden");
+    });
+  }
+
+  function saveLogoFromUrl() {
+    const input = document.getElementById("logo-url-input");
+    const url = (input?.value || "").trim() || TCI_DEFAULT_LOGO_URL;
+
+    if (typeof setData === "function" && typeof KEYS !== "undefined" && KEYS.LOGO) {
+      setData(KEYS.LOGO, url);
+    } else {
+      localStorage.setItem("tci_cms_logo_png", url);
+    }
+    applyLogoToUI(url);
+  }
+
+  function resetLogoDefault() {
+    if (typeof setData === "function" && typeof KEYS !== "undefined" && KEYS.LOGO) {
+      setData(KEYS.LOGO, TCI_DEFAULT_LOGO_URL);
+    } else {
+      localStorage.setItem("tci_cms_logo_png", TCI_DEFAULT_LOGO_URL);
+    }
+    applyLogoToUI(TCI_DEFAULT_LOGO_URL);
+  }
+
+  document.getElementById("logo-file-input")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 350 * 1024) {
+      alert("Ukuran file terlalu besar (> 350 KB) untuk disinkronkan ke Firestore. Gunakan URL GitHub Pages atau kompres PNG terlebih dahulu.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      if (typeof setData === "function" && typeof KEYS !== "undefined" && KEYS.LOGO) {
+        setData(KEYS.LOGO, dataUrl);
+      } else {
+        localStorage.setItem("tci_cms_logo_png", dataUrl);
+      }
+      applyLogoToUI(dataUrl);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Muat logo awal saat halaman dibuka
+  (function initLogoRealtime() {
+    const saved = localStorage.getItem("tci_cms_logo_png") || TCI_DEFAULT_LOGO_URL;
+    applyLogoToUI(saved);
+  })();
+</script>
 </body>
 </html>
