@@ -2997,7 +2997,7 @@
                         .toLowerCase()
                         .includes(q)
                 )
-                : rawRegs;
+            : rawRegs;
             if (!regs.length) {
                 tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500 text-xs">${q ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada data pendaftar atau pesan masuk.'}</td></tr>`;
                 return;
@@ -3114,7 +3114,7 @@
         // News Description Save Handler
         document.getElementById('admin-news-desc-form').addEventListener('submit', e => {
             e.preventDefault();
-            localStorage.setItem(KEYS.NEWS_DESC, document.getElementById('news-desc-input').value.trim());
+            setData(KEYS.NEWS_DESC, document.getElementById('news-desc-input').value.trim());
             renderPublicNews();
             showToast('Deskripsi bagian berita disimpan!');
         });
@@ -3252,147 +3252,82 @@
         }
 
         // ==========================================
-        // SUPABASE CLOUD SYNC & AUTH
+        // FIREBASE REALTIME DATABASE CLOUD SYNC
         // ==========================================
-        const sbClient = (window.supabase && window.__TCI_SUPABASE__?.url && window.__TCI_SUPABASE__?.anonKey)
-            ? window.supabase.createClient(window.__TCI_SUPABASE__.url, window.__TCI_SUPABASE__.anonKey)
-            : null;
+        import("https://gstatic.com").then(async ({ initializeApp }) => {
+            const { getDatabase, ref, set, onValue } = await import("https://gstatic.com");
 
-        const __origInitCloudSync = typeof initCloudSync === 'function' ? initCloudSync : null;
-        initCloudSync = function () {
-            if (sbClient) {
-                setCloudStatusBadge('synced', 'Sinkron Supabase Aktif (PC ↔ HP)');
-                return;
-            }
-            if (__origInitCloudSync) __origInitCloudSync();
-        };
+            const firebaseConfig = {
+                apiKey: "AIzaSyBcvPhKb9WkdeS05RzU-BgrD-U3agTq5Qo",
+                authDomain: "https://firebaseapp.com",
+                databaseURL: "https://firebasedatabase.app",
+                projectId: "rqytci",
+                storageBucket: "rqytci.firebasestorage.app",
+                messagingSenderId: "937368013770",
+                appId: "1:937368013770:web:9aec54a5de2f821d559d33",
+                measurementId: "G-9H0LX9W8SZ"
+            };
 
-        const __origSetData = setData;
-        setData = function (key, value) {
-            __origSetData(key, value);
-            if (sbClient && !isApplyingCloudSnapshot) {
-                sbSyncCmsKey(key, value);
-            }
-        };
+            const fbApp = initializeApp(firebaseConfig);
+            const fbDb = getDatabase(fbApp);
+            const cmsRootRef = ref(fbDb, 'tci_cms_data');
 
-        async function sbPushRegistration(reg) {
-            if (!sbClient || !reg) return;
-            const { error } = await sbClient.from('registrations').insert({
-                id: reg.id,
-                tanggal: reg.tanggal,
-                nama: reg.nama,
-                whatsapp: reg.whatsapp,
-                email: reg.email,
-                tempat_lahir: reg.tempatLahir,
-                tanggal_lahir: reg.tanggalLahir,
-                domisili: reg.domisili,
-                pesan: reg.pesan,
-                status: reg.status || 'Baru'
-            });
-            if (error) showToast('Gagal kirim pendaftaran ke cloud.', 'error');
-        }
+            // 1. Pembungkus setData agar otomatis mengirim perubahan ke Firebase
+            const __origSetData = setData;
+            setData = function (key, value) {
+                __origSetData(key, value);
+                if (!isApplyingCloudSnapshot && ![KEYS.AUTH, KEYS.VISITORS, KEYS.CREDS].includes(key)) {
+                    setCloudStatusBadge('saving', 'Menyimpan ke Firebase...');
+                    set(ref(fbDb, 'tci_cms_data/' + key), value ?? null)
+                        .then(() => setCloudStatusBadge('synced', 'Sinkron Firebase Aktif (PC ↔ HP)'))
+                        .catch(() => setCloudStatusBadge('offline', 'Gagal simpan ke Firebase'));
+                }
+            };
 
-        async function sbPushFeedback(fb) {
-            if (!sbClient || !fb) return;
-            const { error } = await sbClient.from('feedback').insert({
-                id: fb.id,
-                tanggal: fb.tanggal,
-                nama: fb.nama,
-                kategori: fb.kategori,
-                pesan: fb.pesan
-            });
-            if (error) showToast('Gagal kirim kritik/saran ke cloud.', 'error');
-        }
+            // 2. Fungsi untuk reset / hapus key tertentu di cloud
+            window.syncKeyToCloud = function (storageKey, value) {
+                if ([KEYS.AUTH, KEYS.VISITORS, KEYS.CREDS].includes(storageKey)) return;
+                set(ref(fbDb, 'tci_cms_data/' + storageKey), value ?? null);
+            };
 
-        async function sbSyncCmsKey(storageKey, value) {
-            if (!sbClient || isApplyingCloudSnapshot) return;
-            if ([KEYS.AUTH, KEYS.VISITORS, KEYS.CREDS, KEYS.REGS, KEYS.FEEDBACK].includes(storageKey)) return;
-            const { data: { session } } = await sbClient.auth.getSession();
-            if (!session) return;
-            setCloudStatusBadge('saving', 'Menyimpan ke Supabase...');
-            const { error } = await sbClient.from('cms_state').upsert({
-                key: storageKey,
-                value: value ?? null,
-                updated_at: new Date().toISOString()
-            });
-            setCloudStatusBadge(error ? 'offline' : 'synced', error ? 'Gagal simpan cloud' : 'Sinkron Supabase Aktif (PC ↔ HP)');
-        }
+            // 3. Mendengarkan perubahan data secara REAL-TIME di semua perangkat
+            onValue(cmsRootRef, (snapshot) => {
+                const cloudData = snapshot.val();
+                setCloudStatusBadge('synced', 'Sinkron Firebase Aktif (PC ↔ HP)');
+                if (!cloudData || typeof cloudData !== 'object') return;
 
-        async function sbPullInitialData() {
-            if (!sbClient) return;
-            const { data: cmsRows } = await sbClient.from('cms_state').select('key, value');
-            if (Array.isArray(cmsRows) && cmsRows.length) {
                 isApplyingCloudSnapshot = true;
                 try {
-                    cmsRows.forEach(row => {
-                        if (!row?.key) return;
-                        localStorage.setItem(row.key, typeof row.value === 'string' ? row.value : JSON.stringify(row.value));
+                    Object.entries(cloudData).forEach(([storageKey, val]) => {
+                        if ([KEYS.AUTH, KEYS.VISITORS, KEYS.CREDS].includes(storageKey)) return;
+                        localStorage.setItem(storageKey, typeof val === 'string' ? val : JSON.stringify(val));
                     });
                 } finally {
                     isApplyingCloudSnapshot = false;
                 }
+
+                // Perbarui seluruh tampilan publik dan admin secara langsung tanpa refresh
                 renderAllPublic();
-            }
+                if (typeof refreshAdminAll === 'function' && sessionStorage.getItem(KEYS.AUTH) === 'true') {
+                    refreshAdminAll();
+                }
+            });
 
-            const { data: { session } } = await sbClient.auth.getSession();
-            if (session) {
-                const [{ data: regs }, { data: fbs }] = await Promise.all([
-                    sbClient.from('registrations').select('*').order('id', { ascending: false }),
-                    sbClient.from('feedback').select('*').order('id', { ascending: false })
-                ]);
-                if (Array.isArray(regs)) {
-                    localStorage.setItem(KEYS.REGS, JSON.stringify(regs.map(r => ({
-                        id: r.id,
-                        tanggal: r.tanggal,
-                        nama: r.nama,
-                        whatsapp: r.whatsapp,
-                        email: r.email,
-                        tempatLahir: r.tempat_lahir,
-                        tanggalLahir: r.tanggal_lahir,
-                        domisili: r.domisili,
-                        pesan: r.pesan,
-                        status: r.status || 'Baru'
-                    }))));
-                }
-                if (Array.isArray(fbs)) {
-                    localStorage.setItem(KEYS.FEEDBACK, JSON.stringify(fbs));
-                }
-                refreshAdminAll();
-            }
-        }
-
-        function bindSupabaseAdminLogin() {
-            const form = document.getElementById('admin-login-form');
-            if (!form || !sbClient || form.dataset.sbBound === '1') return;
-            form.dataset.sbBound = '1';
-            form.addEventListener('submit', async e => {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                const email = document.getElementById('admin-username').value.trim();
-                const password = document.getElementById('admin-password').value;
-                const errEl = document.getElementById('login-error');
-                const { error } = await sbClient.auth.signInWithPassword({ email, password });
-                if (error) {
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-                errEl.classList.add('hidden');
-                sessionStorage.setItem(KEYS.AUTH, 'true');
-                form.reset();
-                await sbPullInitialData();
-                openAdminDashboard();
-                showToast('Login admin Supabase berhasil!');
-            }, true);
-        }
-        bindSupabaseAdminLogin();
+            // 4. Jembatan kompatibilitas agar fungsi lama tidak error
+            window.sbPushRegistration = function () {};
+            window.sbPushFeedback = function () {};
+            window.sbPullInitialData = function () {};
+            window.bindSupabaseAdminLogin = function () {};
+            window.initCloudSync = function () {
+                setCloudStatusBadge('synced', 'Sinkron Firebase Aktif (PC ↔ HP)');
+            };
+        });
 
         // Initialize Public Page on Load
         document.addEventListener('DOMContentLoaded', () => {
             renderAllPublic();
             syncResponsiveMedia();
-            bindSupabaseAdminLogin();
-            initCloudSync();
-            sbPullInitialData();
+            if (typeof initCloudSync === 'function') initCloudSync();
             window.addEventListener('resize', syncResponsiveMedia);
         });
 
