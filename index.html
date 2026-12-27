@@ -2390,30 +2390,77 @@
         });
 
         // Logo PNG Upload & URL Handlers
-        document.getElementById('logo-file-input').addEventListener('change', e => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                localStorage.setItem(KEYS.LOGO, ev.target.result);
-                renderLogo();
-                refreshAdminAll();
-                showToast('Logo PNG berhasil disimpan!');
-            };
-            reader.readAsDataURL(file);
-        });
+// Helper sinkronisasi logo ke Supabase cms_state
+async function syncLogoToSupabase(url) {
+  const client = window.supabaseClient || window.sb || window.supabase;
+  if (!client || typeof client.from !== 'function') return;
 
-        function saveLogoFromUrl() {
-            const url = document.getElementById('logo-url-input').value.trim();
-            if (!url) {
-                showToast('Masukkan URL logo PNG terlebih dahulu!', 'error');
-                return;
-            }
-            localStorage.setItem(KEYS.LOGO, url);
-            renderLogo();
-            refreshAdminAll();
-            showToast('URL Logo PNG berhasil disimpan!');
-        }
+  const key = (typeof KEYS !== 'undefined' && KEYS.LOGO) ? KEYS.LOGO : 'tci_logo';
+  const { error } = await client
+    .from('cms_state')
+    .upsert(
+      { key, value: { url }, updated_at: new Date().toISOString() },
+      { onConflict: 'key' }
+    );
+
+  if (error) {
+    console.error('Gagal upsert cms_state:', error);
+  }
+}
+
+// Logo PNG Upload & URL Handlers
+document.getElementById('logo-file-input').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const client = window.supabaseClient || window.sb || window.supabase;
+  const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+  const filePath = `logos/${safeName}`;
+
+  if (client?.storage) {
+    const { error: uploadError } = await client.storage
+      .from('foto vidio')
+      .upload(filePath, file, { upsert: true });
+
+    if (!uploadError) {
+      const { data } = client.storage.from('foto vidio').getPublicUrl(filePath);
+      const publicUrl = data?.publicUrl;
+      if (publicUrl) {
+        localStorage.setItem(KEYS.LOGO, publicUrl);
+        await syncLogoToSupabase(publicUrl);
+        renderLogo();
+        refreshAdminAll();
+        showToast('Logo PNG berhasil diunggah & disinkronkan!');
+        return;
+      }
+    } else {
+      console.error('Gagal upload ke Storage:', uploadError);
+    }
+  }
+
+  // Fallback lokal jika upload storage gagal
+  const reader = new FileReader();
+  reader.onload = ev => {
+    localStorage.setItem(KEYS.LOGO, ev.target.result);
+    renderLogo();
+    refreshAdminAll();
+    showToast('Logo PNG berhasil disimpan (lokal)!');
+  };
+  reader.readAsDataURL(file);
+});
+
+async function saveLogoFromUrl() {
+  const url = document.getElementById('logo-url-input').value.trim();
+  if (!url) {
+    showToast('Masukkan URL logo PNG terlebih dahulu!', 'error');
+    return;
+  }
+  localStorage.setItem(KEYS.LOGO, url);
+  await syncLogoToSupabase(url);
+  renderLogo();
+  refreshAdminAll();
+  showToast('URL Logo PNG berhasil disimpan!');
+}
 
         function refreshAdminAll() {
             updateAdminStats();
