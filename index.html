@@ -529,77 +529,81 @@
     <!-- ========================================== -->
     <!-- FOOTER                                     -->
     <!-- ========================================== -->
-    <footer class="bg-gradient-to-br from-[#072b12] via-[#14532d] to-[#2d4a0c] text-lime-50 border-t border-lime-400/25 py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div class="grid md:grid-cols-3 gap-8 pb-8 border-b border-white/15">
-                <!-- Identitas & Logo -->
-                <div class="space-y-3">
-<div class="flex items-center gap-3">
-    <div id="footer-logo-default" class="w-14 h-14 rounded-xl bg-emerald-800 text-white flex items-center justify-center border border-white/25 flex-shrink-0">
-        <i class="fa-solid fa-book-quran text-xl"></i>
-    </div>
-    <img id="footer-logo-img" src="" alt="Logo TCI" class="hidden h-14 w-auto max-w-[180px] object-contain rounded-lg logo-white flex-shrink-0" />
-    <div>
-        <div class="font-extrabold text-base text-white">Yayasan Talaqqi Center Indonesia</div>
-        <div class="text-xs text-gold-300 font-semibold">Pendidikan Al-Qur'an Bersanad</div>
-    </div>
-</div>
-                            <div class="font-extrabold text-base text-white">Yayasan Talaqqi Center Indonesia</div>
-                            <div class="text-xs text-gold-300 font-semibold">Pendidikan Al-Qur'an Bersanad</div>
-                        </div>
-                    </div>
-                    <p id="footer-address-text" class="text-xs text-emerald-100/80 leading-relaxed">
-                        Jl. Pendidikan Qurani No. 100, Medan, Sumatera Utara — Membina generasi Qurani beradab mulia.
-                    </p>
-                </div>
+Penyebabnya ada dua:
 
-                <!-- Contact Person & Sosial Media -->
-                <div class="space-y-2.5 text-xs sm:text-sm">
-                    <h4 class="font-extrabold text-gold-400 uppercase tracking-wider text-xs">Contact Person &amp; Sosial Media</h4>
-                    <div class="flex items-center gap-2.5 text-emerald-50/90">
-                        <i class="fa-brands fa-whatsapp text-gold-400 w-4"></i>
-                        <span id="footer-wa-text">Admin PSB / Humas: +62 812-0000-0000</span>
+1. **Salah tempel / tag `</div>` berlebih** di blok logo footer saat mengganti baris sebelumnya, sehingga `<div class="grid md:grid-cols-3 ...">` tertutup lebih awal dan kolom *Contact Person* + *Legalitas* turun menumpuk ke bawah.
+2. **Logo PNG muncul** (kecil di atas kiri), artinya `tci_cms_logo_png` sudah terisi di `localStorage`/Supabase, tapi container grid footer rusak.
+
+Ganti **seluruh isi `<footer ...>...</footer>`** Anda (dari baris 532 sampai tutup `</footer>`) dengan kode bersih di bawah ini:
+
+```html
+<footer class="bg-gradient-to-br from-[#072b12] via-[#14532d] to-[#2d4a0c] text-lime-50 border-t border-lime-400/25 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="grid md:grid-cols-3 gap-8 pb-8 border-b border-white/15">
+            <!-- Identitas & Logo -->
+            <div class="space-y-3">
+                <div class="flex items-center gap-3">
+                    <div id="footer-logo-default" class="w-14 h-14 rounded-xl bg-emerald-800 text-white flex items-center justify-center border border-white/25 flex-shrink-0">
+                        <i class="fa-solid fa-book-quran text-xl"></i>
                     </div>
-                    <div class="flex items-center gap-2.5 text-emerald-50/90">
-                        <i class="fa-solid fa-envelope text-gold-400 w-4"></i>
-                        <span id="footer-email-text">sekretariat@talaqqicenter.id</span>
-                    </div>
-                    <div id="footer-socials-list" class="flex flex-wrap items-center gap-2 pt-2">
-                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5">
-                            <i class="fa-brands fa-instagram text-gold-400"></i> Instagram
-                        </a>
-                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5">
-                            <i class="fa-brands fa-youtube text-gold-400"></i> YouTube
-                        </a>
-                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5">
-                            <i class="fa-brands fa-facebook text-gold-400"></i> Facebook
-                        </a>
-                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5">
-                            <i class="fa-brands fa-tiktok text-gold-400"></i> TikTok
-                        </a>
+                    <img id="footer-logo-img" src="" alt="Logo TCI" class="hidden h-14 w-auto max-w-[180px] object-contain rounded-lg logo-white flex-shrink-0" />
+                    <div>
+                        <div class="font-extrabold text-base text-white">Yayasan Talaqqi Center Indonesia</div>
+                        <div class="text-xs text-gold-300 font-semibold">Pendidikan Al-Qur'an Bersanad</div>
                     </div>
                 </div>
+                <p id="footer-address-text" class="text-xs text-emerald-100/80 leading-relaxed">
+                    Jl. Pendidikan Qurani No. 100, Medan, Sumatera Utara — Membina generasi Qurani beradab mulia.
+                </p>
+            </div>
 
-                <!-- Legalitas Yayasan -->
-                <div class="space-y-2 text-xs sm:text-sm">
-                    <h4 class="font-extrabold text-gold-400 uppercase tracking-wider text-xs">Legalitas Yayasan</h4>
-                    <div id="footer-legal-list" class="text-emerald-50/90 space-y-1">
-                        <div><span class="text-emerald-200/70">SK Kemenkumham:</span> AHU-0000000.AH.01.04</div>
-                        <div><span class="text-emerald-200/70">NPWP Yayasan:</span> 00.000.000.0-000.000</div>
-                        <div><span class="text-emerald-200/70">NIB / Izin Lembaga:</span> Terdaftar &amp; Terverifikasi</div>
-                    </div>
+            <!-- Contact Person & Sosial Media -->
+            <div class="space-y-2.5 text-xs sm:text-sm">
+                <h4 class="font-extrabold text-gold-400 uppercase tracking-wider text-xs">Contact Person &amp; Sosial Media</h4>
+                <div class="flex items-center gap-2.5 text-emerald-50/90">
+                    <i class="fa-brands fa-whatsapp text-gold-400 w-4"></i>
+                    <span id="footer-wa-text">Admin PSB / Humas: +62 812-0000-0000</span>
+                </div>
+                <div class="flex items-center gap-2.5 text-emerald-50/90">
+                    <i class="fa-solid fa-envelope text-gold-400 w-4"></i>
+                    <span id="footer-email-text">sekretariat@talaqqicenter.id</span>
+                </div>
+                <div id="footer-socials-list" class="flex flex-wrap items-center gap-2 pt-2">
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5">
+                        <i class="fa-brands fa-instagram text-gold-400"></i> Instagram
+                    </a>
+                    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5">
+                        <i class="fa-brands fa-youtube text-gold-400"></i> YouTube
+                    </a>
+                    <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5">
+                        <i class="fa-brands fa-facebook text-gold-400"></i> Facebook
+                    </a>
+                    <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5">
+                        <i class="fa-brands fa-tiktok text-gold-400"></i> TikTok
+                    </a>
                 </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="text-xs text-emerald-200/75">&copy; 2026 Yayasan Talaqqi Center Indonesia (TCI). Seluruh hak dilindungi.</div>
-                <button onclick="openAdminGate()" class="text-xs font-bold text-gold-400 hover:underline flex items-center gap-1.5">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    <span>Portal Admin</span>
-                </button>
+            <!-- Legalitas Yayasan -->
+            <div class="space-y-2 text-xs sm:text-sm">
+                <h4 class="font-extrabold text-gold-400 uppercase tracking-wider text-xs">Legalitas Yayasan</h4>
+                <div id="footer-legal-list" class="text-emerald-50/90 space-y-1">
+                    <div><span class="text-emerald-200/70">SK Kemenkumham:</span> AHU-0000000.AH.01.04</div>
+                    <div><span class="text-emerald-200/70">NPWP Yayasan:</span> 00.000.000.0-000.000</div>
+                    <div><span class="text-emerald-200/70">NIB / Izin Lembaga:</span> Terdaftar &amp; Terverifikasi</div>
+                </div>
             </div>
         </div>
-    </footer>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-xs text-emerald-200/75">&copy; 2026 Yayasan Talaqqi Center Indonesia (TCI). Seluruh hak dilindungi.</div>
+            <button onclick="openAdminGate()" class="text-xs font-bold text-gold-400 hover:underline flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Portal Admin</span>
+            </button>
+        </div>
+    </div>
+</footer>
 
         <!-- ========================================== -->
     <!-- FULL PAGE VIEW: BACA BERITA LENGKAP        -->
