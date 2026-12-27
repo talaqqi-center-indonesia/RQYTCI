@@ -3564,5 +3564,77 @@ async function clearVideoSettings() {
             });
         }
     </script>
+    <script>
+(function () {
+    const NEWS_DESC_KEY = (typeof KEYS !== 'undefined' && KEYS.NEWS_DESC) ? KEYS.NEWS_DESC : 'tci_cms_news_desc';
+    const FALLBACK_DESC = (typeof DEFAULTS !== 'undefined' && DEFAULTS.newsDesc)
+        ? DEFAULTS.newsDesc
+        : 'Informasi kegiatan, prestasi santri, dan buletin dakwah Yayasan Talaqqi Center Indonesia (TCI).';
+
+    function getNewsDescSafe() {
+        const raw = localStorage.getItem(NEWS_DESC_KEY);
+        if (!raw) return FALLBACK_DESC;
+        try {
+            const parsed = JSON.parse(raw);
+            return typeof parsed === 'string' ? parsed : FALLBACK_DESC;
+        } catch {
+            return raw;
+        }
+    }
+
+    const newsDescForm = document.getElementById('admin-news-desc-form');
+    if (newsDescForm) {
+        newsDescForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const input = document.getElementById('news-desc-input');
+            const val = (input ? input.value : '').trim();
+            if (typeof setData === 'function') {
+                setData(NEWS_DESC_KEY, val);
+            } else {
+                localStorage.setItem(NEWS_DESC_KEY, JSON.stringify(val));
+            }
+            if (typeof renderPublicNews === 'function') renderPublicNews();
+            if (typeof showToast === 'function') showToast('Deskripsi bagian berita disimpan!');
+        }, true);
+    }
+
+    window.addEventListener('storage', e => {
+        if (e.key === NEWS_DESC_KEY) {
+            if (typeof renderPublicNews === 'function') renderPublicNews();
+            const input = document.getElementById('news-desc-input');
+            if (input && e.newValue !== null) input.value = getNewsDescSafe();
+        }
+    });
+
+    const client = (typeof sbClient !== 'undefined' && sbClient) ? sbClient : null;
+    if (client && typeof client.channel === 'function') {
+        client
+            .channel('tci-cms-state-realtime')
+            .on(
+                'postgres_changes',
+                { event: '*', schema: 'public', table: 'cms_state' },
+                payload => {
+                    const row = payload.new;
+                    if (!row || !row.key) return;
+                    if (typeof isApplyingCloudSnapshot !== 'undefined') isApplyingCloudSnapshot = true;
+                    try {
+                        const serialized = typeof row.value === 'string' ? row.value : JSON.stringify(row.value);
+                        localStorage.setItem(row.key, serialized);
+                    } finally {
+                        if (typeof isApplyingCloudSnapshot !== 'undefined') isApplyingCloudSnapshot = false;
+                    }
+                    if (row.key === NEWS_DESC_KEY) {
+                        if (typeof renderPublicNews === 'function') renderPublicNews();
+                        const input = document.getElementById('news-desc-input');
+                        if (input) input.value = getNewsDescSafe();
+                    } else if (typeof renderAllPublic === 'function') {
+                        renderAllPublic();
+                    }
+                }
+            )
+            .subscribe();
+    }
+})();
+</script>
 </body>
 </html>
