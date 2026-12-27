@@ -2479,7 +2479,99 @@ async function saveLogoFromUrl() {
   refreshAdminAll();
   showToast('URL Logo PNG berhasil disimpan!');
 }
+// Helper sinkronisasi umum ke Supabase cms_state
+async function syncCmsKeyToSupabase(key, value) {
+  if (!key) return;
+  if (typeof sbSyncCmsKey === 'function') {
+    await sbSyncCmsKey(key, value);
+    return;
+  }
 
+  const client =
+    (typeof sbClient !== 'undefined' && sbClient?.from ? sbClient : null) ||
+    window.sbClient ||
+    window.supabaseClient ||
+    window.sb;
+
+  if (!client || typeof client.from !== 'function') {
+    console.warn('sbClient belum siap untuk cms_state');
+    return;
+  }
+
+  const { error } = await client
+    .from('cms_state')
+    .upsert(
+      { key, value, updated_at: new Date().toISOString() },
+      { onConflict: 'key' }
+    );
+
+  if (error) console.error('Gagal upsert cms_state:', error);
+}
+
+// Perbaiki slider overlay agar angka & preview tidak freeze
+const videoOverlaySlider = document.getElementById('video-overlay-input');
+const videoOverlayLabel = document.getElementById('overlay-opacity-label');
+if (videoOverlaySlider && videoOverlayLabel) {
+  const updateOverlayUi = () => {
+    videoOverlayLabel.textContent = `${videoOverlaySlider.value}%`;
+  };
+  videoOverlaySlider.addEventListener('input', updateOverlayUi);
+  videoOverlaySlider.addEventListener('change', updateOverlayUi);
+  updateOverlayUi();
+}
+
+async function saveVideoSettings() {
+  const enabled = !!document.getElementById('video-enabled-input')?.checked;
+  const url = (document.getElementById('video-url-input')?.value || '').trim();
+  const overlay = Number(document.getElementById('video-overlay-input')?.value || 65);
+
+  const payload = { enabled, url, overlay };
+  const videoKey =
+    (typeof KEYS !== 'undefined' && (KEYS.VIDEO || KEYS.HERO_VIDEO)) || 'tci_hero_video';
+
+  localStorage.setItem(videoKey, JSON.stringify(payload));
+  await syncCmsKeyToSupabase(videoKey, payload);
+
+  const preview = document.getElementById('admin-video-preview');
+  const empty = document.getElementById('admin-video-empty');
+  if (preview && url) {
+    preview.src = url;
+    preview.classList.remove('hidden');
+    empty?.classList.add('hidden');
+  }
+
+  if (typeof renderHeroVideo === 'function') renderHeroVideo();
+  if (typeof refreshAdminAll === 'function') refreshAdminAll();
+  if (typeof showToast === 'function') showToast('Pengaturan video latar disimpan & disinkronkan!');
+}
+
+async function clearVideoSettings() {
+  const videoKey =
+    (typeof KEYS !== 'undefined' && (KEYS.VIDEO || KEYS.HERO_VIDEO)) || 'tci_hero_video';
+  const payload = { enabled: false, url: '', overlay: 65 };
+
+  localStorage.setItem(videoKey, JSON.stringify(payload));
+  await syncCmsKeyToSupabase(videoKey, payload);
+
+  const urlInput = document.getElementById('video-url-input');
+  const enabledInput = document.getElementById('video-enabled-input');
+  const overlayInput = document.getElementById('video-overlay-input');
+  if (urlInput) urlInput.value = '';
+  if (enabledInput) enabledInput.checked = false;
+  if (overlayInput) overlayInput.value = '65';
+  if (videoOverlayLabel) videoOverlayLabel.textContent = '65%';
+
+  const preview = document.getElementById('admin-video-preview');
+  const empty = document.getElementById('admin-video-empty');
+  if (preview) {
+    preview.removeAttribute('src');
+    preview.classList.add('hidden');
+  }
+  empty?.classList.remove('hidden');
+
+  if (typeof renderHeroVideo === 'function') renderHeroVideo();
+  if (typeof showToast === 'function') showToast('Video latar dihapus.');
+}
         function refreshAdminAll() {
             updateAdminStats();
             // Announcement
