@@ -2392,8 +2392,22 @@
         // Logo PNG Upload & URL Handlers
 // Helper sinkronisasi logo ke Supabase cms_state
 async function syncLogoToSupabase(url) {
-  const client = window.supabaseClient || window.sb || window.supabase;
-  if (!client || typeof client.from !== 'function') return;
+  if (typeof sbSyncCmsKey === 'function') {
+    const key = (typeof KEYS !== 'undefined' && KEYS.LOGO) ? KEYS.LOGO : 'tci_logo';
+    await sbSyncCmsKey(key, url);
+    return;
+  }
+
+  const client =
+    (typeof sbClient !== 'undefined' && sbClient?.from ? sbClient : null) ||
+    window.sbClient ||
+    window.supabaseClient ||
+    window.sb;
+
+  if (!client || typeof client.from !== 'function') {
+    console.warn('sbClient belum siap untuk cms_state');
+    return;
+  }
 
   const key = (typeof KEYS !== 'undefined' && KEYS.LOGO) ? KEYS.LOGO : 'tci_logo';
   const { error } = await client
@@ -2413,7 +2427,11 @@ document.getElementById('logo-file-input').addEventListener('change', async e =>
   const file = e.target.files[0];
   if (!file) return;
 
-  const client = window.supabaseClient || window.sb || window.supabase;
+const client =
+  (typeof sbClient !== 'undefined' && sbClient?.storage ? sbClient : null) ||
+  window.sbClient ||
+  window.supabaseClient ||
+  window.sb;
   const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
   const filePath = `logos/${safeName}`;
 
