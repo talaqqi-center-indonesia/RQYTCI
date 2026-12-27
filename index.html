@@ -3636,5 +3636,41 @@ async function clearVideoSettings() {
     }
 })();
 </script>
+    <script>
+(function () {
+    const client = (typeof sbClient !== 'undefined' && sbClient) ? sbClient : null;
+    if (!client) return;
+
+    async function pullCmsNow() {
+        try {
+            const { data: rows, error } = await client.from('cms_state').select('key, value');
+            if (error || !Array.isArray(rows) || !rows.length) return;
+            let changed = false;
+            if (typeof isApplyingCloudSnapshot !== 'undefined') isApplyingCloudSnapshot = true;
+            try {
+                rows.forEach(row => {
+                    if (!row || !row.key) return;
+                    const serialized = typeof row.value === 'string' ? row.value : JSON.stringify(row.value);
+                    if (localStorage.getItem(row.key) !== serialized) {
+                        localStorage.setItem(row.key, serialized);
+                        changed = true;
+                    }
+                });
+            } finally {
+                if (typeof isApplyingCloudSnapshot !== 'undefined') isApplyingCloudSnapshot = false;
+            }
+            if (changed) {
+                if (typeof renderAllPublic === 'function') renderAllPublic();
+                if (typeof renderPublicNews === 'function') renderPublicNews();
+            }
+        } catch (_) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) pullCmsNow();
+    });
+    setInterval(pullCmsNow, 15000);
+})();
+</script>
 </body>
 </html>
