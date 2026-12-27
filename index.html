@@ -3,11 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Yayasan Talaqqi Center Indonesia (TCI) — Pusat Pendidikan Al-Qur'an Bersanad. Program Beasiswa 6 Tahun, Tahfidz Mutqin, Tahsin Bersanad, Bahasa Arab & Inggris.">
-    <meta property="og:title" content="Yayasan Talaqqi Center Indonesia (TCI)">
-    <meta property="og:description" content="Lembaga pendidikan Al-Qur'an modern yang menghidupkan tradisi talaqqi dan sanad.">
-    <meta property="og:type" content="website">
-    <meta name="theme-color" content="#14532d">
     <title>Yayasan Talaqqi Center Indonesia (TCI) — Pusat Pendidikan Al-Qur'an Bersanad</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -952,14 +947,14 @@
                 </div>
             </div>
 
-<!-- TAB 2: LOGO PNG & VIDEO LATAR HERO -->
+            <!-- TAB 2: LOGO PNG & VIDEO LATAR HERO -->
             <div id="admin-tab-media" class="admin-tab-content hidden space-y-6">
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm max-w-2xl space-y-4">
                     <h3 class="font-bold text-emerald-900 dark:text-white text-lg">Logo Yayasan (PNG)</h3>
                     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                         <div class="w-20 h-20 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden flex-shrink-0">
-                            <img id="admin-logo-preview" src="https://talaqqi-center-indonesia.github.io/RQYTCI/Flyer%20kajian%20(7).png" alt="Preview Logo" class="max-w-full max-h-full object-contain">
-                            <span id="admin-logo-empty" class="hidden text-xs text-slate-400">Default</span>
+                            <img id="admin-logo-preview" src="" alt="Preview Logo" class="hidden max-w-full max-h-full object-contain">
+                            <span id="admin-logo-empty" class="text-xs text-slate-400">Default</span>
                         </div>
                         <div class="flex-grow w-full space-y-2">
                             <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold">
@@ -968,7 +963,7 @@
                                 <input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/svg+xml" class="hidden">
                             </label>
                             <div class="flex gap-2">
-                                <input type="text" id="logo-url-input" value="https://talaqqi-center-indonesia.github.io/RQYTCI/Flyer%20kajian%20(7).png" placeholder="https://talaqqi-center-indonesia.github.io/RQYTCI/Flyer%20kajian%20(7).png" class="flex-grow px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none">
+                                <input type="text" id="logo-url-input" placeholder="Atau tempel URL gambar logo..." class="flex-grow px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none">
                                 <button type="button" onclick="saveLogoFromUrl()" class="px-3 py-2 rounded-xl bg-gold-500 text-emerald-950 text-xs font-bold">Simpan URL</button>
                             </div>
                             <button type="button" onclick="resetLogoDefault()" class="text-xs font-bold text-red-600 dark:text-red-400 hover:underline">Kembalikan Logo Default</button>
@@ -1399,16 +1394,12 @@
     <!-- JAVASCRIPT CMS ENGINE & LOCALSTORAGE       -->
     <!-- ========================================== -->
     <script>
-        window.__TCI_FIREBASE_CONFIG__ = {
-            apiKey: "AIzaSyBcvPhKb9WkdeS05RzU-BgrD-U3agTq5Qo",
-            authDomain: "rqytci.firebaseapp.com",
-            projectId: "rqytci",
-            storageBucket: "rqytci.firebasestorage.app",
-            messagingSenderId: "937368013770",
-            appId: "1:937368013770:web:9aec54a5de2f821d559d33",
-            measurementId: "G-9H0LX9W8SZ"
+        window.__TCI_SUPABASE__ = {
+            url: 'https://bwyuzzponrsrdsnysugi.supabase.co',
+            anonKey: 'sb_publishable_zM8Eioge8LpDBTrqCzwA6w_SWSkVFx-'
         };
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         // Storage Keys
         const KEYS = {
@@ -1703,20 +1694,13 @@
                 return;
             }
             try {
-                const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword }, { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, query, orderBy }] = await Promise.all([
+                const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, setDoc, onSnapshot }] = await Promise.all([
                     import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
                     import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
                     import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
                 ]);
                 const app = initializeApp(firebaseConfig);
                 const auth = getAuth(app);
-                window.__tciFbAuth = auth;
-                window.__tciFbSignInEmail = signInWithEmailAndPassword;
-                window.__tciFbCollection = collection;
-                window.__tciFbAddDoc = addDoc;
-                window.__tciFbQuery = query;
-                window.__tciFbOrderBy = orderBy;
-                window.__tciFbOnSnapshot = onSnapshot;
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
@@ -1728,29 +1712,6 @@
                 cloudSetDoc = setDoc;
                 window.__tciDocRef = doc;
                 cloudReady = true;
-                window.__tciStartAdminRealtime = () => {
-                    if (!cloudDb || !window.__tciFbOnSnapshot) return;
-                    if (window.__tciUnsubRegs) window.__tciUnsubRegs();
-                    if (window.__tciUnsubFb) window.__tciUnsubFb();
-                    window.__tciUnsubRegs = onSnapshot(query(collection(cloudDb, 'tci_registrations'), orderBy('id', 'desc')), snap => {
-                        const rows = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
-                        if (rows.length) {
-                            localStorage.setItem(KEYS.REGS, JSON.stringify(rows));
-                            renderAdminRegistrations();
-                            updateAdminStats();
-                        }
-                    }, () => {});
-                    window.__tciUnsubFb = onSnapshot(query(collection(cloudDb, 'tci_feedback'), orderBy('id', 'desc')), snap => {
-                        const rows = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
-                        if (rows.length) {
-                            localStorage.setItem(KEYS.FEEDBACK, JSON.stringify(rows));
-                            renderAdminFeedback();
-                        }
-                    }, () => {});
-                };
-                if (auth.currentUser && !auth.currentUser.isAnonymous) {
-                    window.__tciStartAdminRealtime();
-                }
 
                 const ref = doc(cloudDb, ...CLOUD_DOC_PATH);
                 onSnapshot(ref, snap => {
@@ -3291,55 +3252,147 @@
         }
 
         // ==========================================
-        // FIREBASE REALTIME ENHANCEMENTS (rqytci)
+        // SUPABASE CLOUD SYNC & AUTH
         // ==========================================
-        function sbPushRegistration(reg) {
-            if (!cloudReady || !cloudDb || !reg || !window.__tciFbAddDoc || !window.__tciFbCollection) return;
-            window.__tciFbAddDoc(window.__tciFbCollection(cloudDb, 'tci_registrations'), reg)
-                .catch(() => showToast('Tersimpan lokal; gagal kirim ke Firestore.', 'error'));
+        const sbClient = (window.supabase && window.__TCI_SUPABASE__?.url && window.__TCI_SUPABASE__?.anonKey)
+            ? window.supabase.createClient(window.__TCI_SUPABASE__.url, window.__TCI_SUPABASE__.anonKey)
+            : null;
+
+        const __origInitCloudSync = typeof initCloudSync === 'function' ? initCloudSync : null;
+        initCloudSync = function () {
+            if (sbClient) {
+                setCloudStatusBadge('synced', 'Sinkron Supabase Aktif (PC ↔ HP)');
+                return;
+            }
+            if (__origInitCloudSync) __origInitCloudSync();
+        };
+
+        const __origSetData = setData;
+        setData = function (key, value) {
+            __origSetData(key, value);
+            if (sbClient && !isApplyingCloudSnapshot) {
+                sbSyncCmsKey(key, value);
+            }
+        };
+
+        async function sbPushRegistration(reg) {
+            if (!sbClient || !reg) return;
+            const { error } = await sbClient.from('registrations').insert({
+                id: reg.id,
+                tanggal: reg.tanggal,
+                nama: reg.nama,
+                whatsapp: reg.whatsapp,
+                email: reg.email,
+                tempat_lahir: reg.tempatLahir,
+                tanggal_lahir: reg.tanggalLahir,
+                domisili: reg.domisili,
+                pesan: reg.pesan,
+                status: reg.status || 'Baru'
+            });
+            if (error) showToast('Gagal kirim pendaftaran ke cloud.', 'error');
         }
 
-        function sbPushFeedback(fb) {
-            if (!cloudReady || !cloudDb || !fb || !window.__tciFbAddDoc || !window.__tciFbCollection) return;
-            window.__tciFbAddDoc(window.__tciFbCollection(cloudDb, 'tci_feedback'), fb)
-                .catch(() => showToast('Tersimpan lokal; gagal kirim kritik/saran ke Firestore.', 'error'));
+        async function sbPushFeedback(fb) {
+            if (!sbClient || !fb) return;
+            const { error } = await sbClient.from('feedback').insert({
+                id: fb.id,
+                tanggal: fb.tanggal,
+                nama: fb.nama,
+                kategori: fb.kategori,
+                pesan: fb.pesan
+            });
+            if (error) showToast('Gagal kirim kritik/saran ke cloud.', 'error');
         }
 
-        function bindFirebaseAdminLogin() {
-            const form = document.getElementById('admin-login-form');
-            if (!form || form.dataset.fbBound === '1') return;
-            form.dataset.fbBound = '1';
-            form.addEventListener('submit', async e => {
-                const userInput = document.getElementById('admin-username').value.trim();
-                const passInput = document.getElementById('admin-password').value;
-                const errEl = document.getElementById('login-error');
-                // Jika user memasukkan email dan Firebase Auth siap, login via Firebase Auth
-                if (userInput.includes('@') && window.__tciFbAuth && window.__tciFbSignInEmail) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    try {
-                        await window.__tciFbSignInEmail(window.__tciFbAuth, userInput, passInput);
-                        errEl.classList.add('hidden');
-                        sessionStorage.setItem(KEYS.AUTH, 'true');
-                        form.reset();
-                        openAdminDashboard();
-                        if (typeof window.__tciStartAdminRealtime === 'function') window.__tciStartAdminRealtime();
-                        showToast('Login admin Firebase berhasil!');
-                    } catch {
-                        errEl.classList.remove('hidden');
-                    }
+        async function sbSyncCmsKey(storageKey, value) {
+            if (!sbClient || isApplyingCloudSnapshot) return;
+            if ([KEYS.AUTH, KEYS.VISITORS, KEYS.CREDS, KEYS.REGS, KEYS.FEEDBACK].includes(storageKey)) return;
+            const { data: { session } } = await sbClient.auth.getSession();
+            if (!session) return;
+            setCloudStatusBadge('saving', 'Menyimpan ke Supabase...');
+            const { error } = await sbClient.from('cms_state').upsert({
+                key: storageKey,
+                value: value ?? null,
+                updated_at: new Date().toISOString()
+            });
+            setCloudStatusBadge(error ? 'offline' : 'synced', error ? 'Gagal simpan cloud' : 'Sinkron Supabase Aktif (PC ↔ HP)');
+        }
+
+        async function sbPullInitialData() {
+            if (!sbClient) return;
+            const { data: cmsRows } = await sbClient.from('cms_state').select('key, value');
+            if (Array.isArray(cmsRows) && cmsRows.length) {
+                isApplyingCloudSnapshot = true;
+                try {
+                    cmsRows.forEach(row => {
+                        if (!row?.key) return;
+                        localStorage.setItem(row.key, typeof row.value === 'string' ? row.value : JSON.stringify(row.value));
+                    });
+                } finally {
+                    isApplyingCloudSnapshot = false;
                 }
+                renderAllPublic();
+            }
+
+            const { data: { session } } = await sbClient.auth.getSession();
+            if (session) {
+                const [{ data: regs }, { data: fbs }] = await Promise.all([
+                    sbClient.from('registrations').select('*').order('id', { ascending: false }),
+                    sbClient.from('feedback').select('*').order('id', { ascending: false })
+                ]);
+                if (Array.isArray(regs)) {
+                    localStorage.setItem(KEYS.REGS, JSON.stringify(regs.map(r => ({
+                        id: r.id,
+                        tanggal: r.tanggal,
+                        nama: r.nama,
+                        whatsapp: r.whatsapp,
+                        email: r.email,
+                        tempatLahir: r.tempat_lahir,
+                        tanggalLahir: r.tanggal_lahir,
+                        domisili: r.domisili,
+                        pesan: r.pesan,
+                        status: r.status || 'Baru'
+                    }))));
+                }
+                if (Array.isArray(fbs)) {
+                    localStorage.setItem(KEYS.FEEDBACK, JSON.stringify(fbs));
+                }
+                refreshAdminAll();
+            }
+        }
+
+        function bindSupabaseAdminLogin() {
+            const form = document.getElementById('admin-login-form');
+            if (!form || !sbClient || form.dataset.sbBound === '1') return;
+            form.dataset.sbBound = '1';
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                const email = document.getElementById('admin-username').value.trim();
+                const password = document.getElementById('admin-password').value;
+                const errEl = document.getElementById('login-error');
+                const { error } = await sbClient.auth.signInWithPassword({ email, password });
+                if (error) {
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                errEl.classList.add('hidden');
+                sessionStorage.setItem(KEYS.AUTH, 'true');
+                form.reset();
+                await sbPullInitialData();
+                openAdminDashboard();
+                showToast('Login admin Supabase berhasil!');
             }, true);
         }
-        bindFirebaseAdminLogin();
+        bindSupabaseAdminLogin();
 
         // Initialize Public Page on Load
         document.addEventListener('DOMContentLoaded', () => {
             renderAllPublic();
             syncResponsiveMedia();
-            bindFirebaseAdminLogin();
+            bindSupabaseAdminLogin();
             initCloudSync();
-            
+            sbPullInitialData();
             window.addEventListener('resize', syncResponsiveMedia);
         });
 
@@ -3353,90 +3406,6 @@
                 img.classList.add('w-full', 'h-full', 'object-cover');
             });
         }
-<script>
-  const TCI_DEFAULT_LOGO_URL = "https://talaqqi-center-indonesia.github.io/RQYTCI/Flyer%20kajian%20(7).png";
-  const TCI_LOGO_KEY = "tci_cms_logo_png";
-
-  function applyLogoToUI(url) {
-    const finalUrl = (url && String(url).trim()) ? String(url).trim() : TCI_DEFAULT_LOGO_URL;
-
-    const preview = document.getElementById("admin-logo-preview");
-    const emptyLabel = document.getElementById("admin-logo-empty");
-    const urlInput = document.getElementById("logo-url-input");
-
-    if (urlInput && document.activeElement !== urlInput) {
-      urlInput.value = finalUrl;
-    }
-    if (preview) {
-      preview.src = finalUrl;
-      preview.classList.remove("hidden");
-    }
-    if (emptyLabel) {
-      emptyLabel.classList.add("hidden");
-    }
-
-    document.querySelectorAll("[data-tci-logo], .tci-logo-img").forEach((img) => {
-      if (img.tagName === "IMG") {
-        img.src = finalUrl;
-        img.classList.remove("hidden");
-      }
-    });
-  }
-
-  function persistLogoCloud(url) {
-    localStorage.setItem(TCI_LOGO_KEY, url);
-
-    const keyName = (window.KEYS && window.KEYS.LOGO) ? window.KEYS.LOGO : TCI_LOGO_KEY;
-    if (typeof window.setData === "function") {
-      window.setData(keyName, url);
-    }
-    window.dispatchEvent(new CustomEvent("tci:logo-updated", { detail: { url } }));
-  }
-
-  function saveLogoFromUrl() {
-    const input = document.getElementById("logo-url-input");
-    const url = (input?.value || "").trim() || TCI_DEFAULT_LOGO_URL;
-    persistLogoCloud(url);
-    applyLogoToUI(url);
-  }
-
-  function resetLogoDefault() {
-    persistLogoCloud(TCI_DEFAULT_LOGO_URL);
-    applyLogoToUI(TCI_DEFAULT_LOGO_URL);
-  }
-
-  document.getElementById("logo-file-input")?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 350 * 1024) {
-      alert("Ukuran file terlalu besar (> 350 KB) untuk disinkronkan ke Firestore. Gunakan URL GitHub Pages atau kompres PNG terlebih dahulu.");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = String(reader.result || "");
-      persistLogoCloud(dataUrl);
-      applyLogoToUI(dataUrl);
-    };
-    reader.readAsDataURL(file);
-  });
-
-  window.addEventListener("storage", (e) => {
-    if (e.key === TCI_LOGO_KEY && e.newValue) {
-      applyLogoToUI(e.newValue);
-    }
-  });
-
-  window.addEventListener("tci:logo-updated", (e) => {
-    if (e.detail?.url) applyLogoToUI(e.detail.url);
-  });
-
-  (function initLogoRealtime() {
-    const saved = localStorage.getItem(TCI_LOGO_KEY) || TCI_DEFAULT_LOGO_URL;
-    applyLogoToUI(saved);
-  })();
-</script>
+    </script>
 </body>
 </html>
